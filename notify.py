@@ -19,3 +19,25 @@ def send_email(subject: str, body: str) -> None:
         server.starttls()
         server.login(user, password)
         server.sendmail(user, [to_addr], msg.as_string())
+
+
+def send_text(message: str) -> None:
+    """Best-effort SMS via Textbelt. No-op unless TEXTBELT_PHONE is set.
+
+    Uses TEXTBELT_KEY (defaults to the free "textbelt" key, 1 text/day).
+    Never raises: the email is the primary channel.
+    """
+    phone = os.environ.get("TEXTBELT_PHONE")
+    if not phone:
+        return
+    try:
+        import requests
+        r = requests.post(
+            "https://textbelt.com/text",
+            data={"phone": phone, "message": message[:300],
+                  "key": os.environ.get("TEXTBELT_KEY") or "textbelt"},
+            timeout=20,
+        )
+        print(f"textbelt: {r.status_code} {r.text[:200]}")
+    except Exception as e:
+        print(f"textbelt failed: {e}")
