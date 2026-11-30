@@ -1,6 +1,7 @@
 import datetime
 import json
 import re
+import os
 import sys
 import time
 from pathlib import Path
@@ -10,7 +11,7 @@ import requests
 
 from soc_client import (enrollment_state, fetch_class_detail, fetch_sections,
                         _search_url)
-from notify import send_email
+from notify import send_email, send_text
 
 CONFIG_PATH = Path(__file__).parent / "watch_config.json"
 STATE_PATH = Path(__file__).parent / "state.json"
@@ -100,12 +101,24 @@ def confirm_change(sec, key, state, now, session, referer):
     return True
 
 
+def send_test_alerts():
+    """Fire a sample of the real seat-open alerts without touching state.json."""
+    msg = "TEST: SEAT OPEN! STATS 133 Lec 1 Closed->Open. (not a real alert)"
+    send_email("TEST - SEAT OPEN: STATS 133 Lec 1", msg)
+    send_text(msg)
+    print("Test alerts sent (email + SMS gateway if NOTIFY_SMS_TO is set).")
+
+
 def main():
+    if os.environ.get("TEST_SMS", "").lower() == "true":
+        send_test_alerts()
+        return
     config = load_json(CONFIG_PATH, {"watches": []})
     state = load_json(STATE_PATH, {})
 
     now = int(time.time())
     changes = []
+    opened = []  # sections that went Closed -> Open (these also get a text)
     session = requests.Session()
 
     for watch in config["watches"]:
@@ -146,6 +159,8 @@ def main():
                     f"  was: {old_sig}\n"
                     f"  now: {new_sig}"
                 )
+                if old_sig.startswith("Closed") and new_sig.startswith("Open"):
+                    opened.append(f"{name} {sec['section']}")
 
             state[key] = new_sig
 
@@ -159,7 +174,11 @@ def main():
     if changes:
         body = "\n\n".join(changes)
         print("CHANGES DETECTED:\n" + body)
-        send_email("UCLA class status changed", body)
+        if opened:
+            send_email("SEAT OPEN: " + ", ".join(opened), body)
+            send_text("SEAT OPEN! " + ", ".join(opened) + " Closed->Open. Enroll now.")
+        else:
+            send_email("UCLA class status changed", body)
     else:
         print("No changes.")
 
