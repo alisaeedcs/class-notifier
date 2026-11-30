@@ -42,12 +42,16 @@ def send_text(message: str) -> None:
         to = "+1" + digits
     try:
         import requests
-        r = requests.post(
-            f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json",
-            auth=(sid, token),
-            data={"From": sender, "To": to, "Body": message[:300]},
-            timeout=20,
-        )
+        url = f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json"
+        r = requests.post(url, auth=(sid, token), timeout=20,
+                          data={"From": sender, "To": to, "Body": message[:300]})
         print(f"twilio: {r.status_code} {r.text[:300]}")
+        if r.status_code == 400 and '"code":572006' in r.text.replace(" ", ""):
+            # Trial accounts may only send Twilio's predefined templates, so
+            # fall back to a generic alert template (details are in the email).
+            tpl = os.environ.get("TWILIO_TRIAL_TEMPLATE", "sms_account_alerts")
+            r = requests.post(url, auth=(sid, token), timeout=20,
+                              data={"From": sender, "To": to, "Body": tpl})
+            print(f"twilio (trial template {tpl}): {r.status_code} {r.text[:300]}")
     except Exception as e:
         print(f"text send failed: {e}")
