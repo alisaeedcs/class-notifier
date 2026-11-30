@@ -162,9 +162,11 @@ def main():
     if changes:
         body = "\n\n".join(changes)
         print("CHANGES DETECTED:\n" + body)
-        send_email("UCLA class status changed", body)
         if opened:
-            send_text("UCLA seat opened: " + ", ".join(opened))
+            send_email("SEAT OPEN: " + ", ".join(opened), body)
+            send_text("SEAT OPEN! " + ", ".join(opened) + " just went Closed -> Open. Enroll now.")
+        else:
+            send_email("UCLA class status changed", body)
     else:
         print("No changes.")
 
