@@ -101,18 +101,23 @@ def confirm_change(sec, key, state, now, session, referer):
     return True
 
 
+TEST_FLAG = Path(__file__).parent / ".send_test"
+
+
 def send_test_alerts():
-    """Fire a sample of the real seat-open alerts without touching state.json."""
+    """One-shot: if .send_test exists, send a sample seat-open alert and delete
+    the flag (the workflow commits the deletion). The real check still runs."""
+    if not TEST_FLAG.exists():
+        return
     msg = "TEST: SEAT OPEN! STATS 133 Lec 1 Closed->Open. (not a real alert)"
     send_email("TEST - SEAT OPEN: STATS 133 Lec 1", msg)
     send_text(msg)
-    print("Test alerts sent (email + SMS gateway if NOTIFY_SMS_TO is set).")
+    TEST_FLAG.unlink()
+    print("Test alerts sent; removed .send_test flag.")
 
 
 def main():
-    if os.environ.get("TEST_SMS", "").lower() == "true":
-        send_test_alerts()
-        return
+    send_test_alerts()
     config = load_json(CONFIG_PATH, {"watches": []})
     state = load_json(STATE_PATH, {})
 
