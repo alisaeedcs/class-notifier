@@ -43,6 +43,7 @@ jobs:
         run: |
           git config user.name "soc-watch-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add -A -- state.json .send_test
+          git add state.json
+          git rm -q --cached --ignore-unmatch .send_test
           git diff --cached --quiet || git commit -m "Update state [skip ci]"
           git push
