@@ -23,15 +23,31 @@ def send_email(subject: str, body: str, to_addr: str | None = None) -> None:
 
 
 def send_text(message: str) -> None:
-    """Text via your carrier's email-to-SMS gateway (e.g. 5551234567@vtext.com).
+    """Text NOTIFY_SMS_TO via Twilio. Never raises (email is the primary channel).
 
-    No-op unless NOTIFY_SMS_TO is set. Never raises: the regular email is the
-    primary channel, so a flaky gateway must not break the run.
+    Needs secrets TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM (your
+    Twilio number, E.164) and NOTIFY_SMS_TO (your phone, e.g. 9255551234).
+    A no-op if any of them is missing. A trial account can only text numbers
+    you've verified in the Twilio console, and prefixes a trial notice.
     """
-    to_addr = os.environ.get("NOTIFY_SMS_TO")
-    if not to_addr:
+    sid = os.environ.get("TWILIO_ACCOUNT_SID", "").strip()
+    token = os.environ.get("TWILIO_AUTH_TOKEN", "").strip()
+    sender = os.environ.get("TWILIO_FROM", "").strip()
+    to = os.environ.get("NOTIFY_SMS_TO", "").strip()
+    if not (sid and token and sender and to):
         return
+    digits = "".join(c for c in to if c.isdigit())
+    if not to.startswith("+"):
+        digits = digits[-10:]
+        to = "+1" + digits
     try:
-        send_email("", message[:150], to_addr=to_addr)
+        import requests
+        r = requests.post(
+            f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json",
+            auth=(sid, token),
+            data={"From": sender, "To": to, "Body": message[:300]},
+            timeout=20,
+        )
+        print(f"twilio: {r.status_code} {r.text[:300]}")
     except Exception as e:
-        print(f"sms gateway send failed: {e}")
+        print(f"text send failed: {e}")
