@@ -3,7 +3,12 @@ name: UCLA SOC Watch
 on:
   schedule:
     - cron: "*/15 * * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      test_sms:
+        description: "Send a test seat-open email + text, skip the real check"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -33,6 +38,7 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}
+          TEST_SMS: ${{ inputs.test_sms }}
           NOTIFY_SMS_TO: ${{ secrets.NOTIFY_SMS_TO }}
         run: python run_check.py
 

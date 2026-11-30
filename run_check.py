@@ -1,6 +1,7 @@
 import datetime
 import json
 import re
+import os
 import sys
 import time
 from pathlib import Path
@@ -100,7 +101,18 @@ def confirm_change(sec, key, state, now, session, referer):
     return True
 
 
+def send_test_alerts():
+    """Fire a sample of the real seat-open alerts without touching state.json."""
+    msg = "TEST: SEAT OPEN! STATS 133 Lec 1 Closed->Open. (not a real alert)"
+    send_email("TEST - SEAT OPEN: STATS 133 Lec 1", msg)
+    send_text(msg)
+    print("Test alerts sent (email + SMS gateway if NOTIFY_SMS_TO is set).")
+
+
 def main():
+    if os.environ.get("TEST_SMS", "").lower() == "true":
+        send_test_alerts()
+        return
     config = load_json(CONFIG_PATH, {"watches": []})
     state = load_json(STATE_PATH, {})
 
