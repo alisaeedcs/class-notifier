@@ -165,7 +165,7 @@ def main():
                     f"  was: {old_sig}\n"
                     f"  now: {new_sig}"
                 )
-                if old_sig.startswith("Closed") and new_sig.startswith("Open"):
+                if enrollment_state(old_sig) in ("CLOSED", "WAITLIST") and enrollment_state(new_sig) == "OPEN":
                     opened.append(f"{name} {sec['section']}")
 
             state[key] = new_sig
