@@ -101,6 +101,7 @@ def confirm_change(sec, key, state, now, session, referer):
     return True
 
 
+ENROLL_URL = "https://my.ucla.edu"
 TEST_FLAG = Path(__file__).parent / ".send_test"
 
 
@@ -109,7 +110,7 @@ def send_test_alerts():
     the flag (the workflow commits the deletion). The real check still runs."""
     if not TEST_FLAG.exists():
         return
-    msg = "TEST: SEAT OPEN! STATS 133 Lec 1 Closed->Open. (not a real alert)"
+    msg = f"TEST: SEAT OPEN! STATS 133 Lec 1 (not real). Enroll: {ENROLL_URL}"
     send_email("TEST - SEAT OPEN: STATS 133 Lec 1", msg)
     send_text(msg)
     TEST_FLAG.unlink()
@@ -180,8 +181,8 @@ def main():
         body = "\n\n".join(changes)
         print("CHANGES DETECTED:\n" + body)
         if opened:
-            send_email("SEAT OPEN: " + ", ".join(opened), body)
-            send_text("SEAT OPEN! " + ", ".join(opened) + " Closed->Open. Enroll now.")
+            send_email("SEAT OPEN: " + ", ".join(opened), body + f"\n\nEnroll: {ENROLL_URL}")
+            send_text("SEAT OPEN! " + ", ".join(opened) + f" Closed->Open. Enroll: {ENROLL_URL}")
         else:
             send_email("UCLA class status changed", body)
     else:
