@@ -7,10 +7,10 @@
   "STATS 140XP|_status_as_of": "Status as of 1:16 AM",
   "STATS C155|Lec 1": "Closed Class Full (40) | No Waitlist",
   "STATS C155|_status_as_of": "Status as of 1:16 AM",
-  "STATS C160|Lec 1": "Closed Class Full (60) | No Waitlist",
-  "STATS C160|Lec 1|_accepted_at": 1795692538,
-  "STATS C160|Lec 1|_as_of": "Status as of 1:50 AM",
-  "STATS C160|Lec 1|_as_of_epoch": 1795686600,
+  "STATS C160|Lec 1": "Open 59 of 60 Enrolled 1 Spots Left | No Waitlist",
+  "STATS C160|Lec 1|_accepted_at": 1797069621,
+  "STATS C160|Lec 1|_as_of": "Status as of 1:12 AM",
+  "STATS C160|Lec 1|_as_of_epoch": 1797066720,
   "STATS C160|_status_as_of": "Status as of 1:16 AM",
-  "_last_checked": 1797068715
+  "_last_checked": 1797069621
 }
